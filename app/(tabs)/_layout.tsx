@@ -17,17 +17,32 @@ export default function TabLayout() {
         tabBarButton: HapticTab,
       }}>
       <Tabs.Screen
-        name="index"
+        name="favorites"
         options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
+          tabBarLabel: "Favoritos",
+          tabBarIcon: ({ color, size }) => <IconSymbol name="heart" size={size} color={color} />,
         }}
       />
       <Tabs.Screen
-        name="explore"
+        name="history"
         options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
+          tabBarLabel: "Histórico",
+          tabBarIcon: ({ color, size }) => <IconSymbol name="time" size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="my-list"
+        options={{
+          tabBarLabel: "Minha Lista",
+          tabBarIcon: ({ color, size }) => <IconSymbol name="clipboard" size={size} color={color} />,
+          tabBarBadge: 3,
+        }}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{
+          tabBarLabel: "Perfil",
+          tabBarIcon: ({ color, size }) => <IconSymbol name="person" size={size} color={color} />,
         }}
       />
     </Tabs>
