@@ -1,7 +1,8 @@
 import { theme } from "@/theme"
 import { Ionicons } from "@expo/vector-icons"
 import type React from "react"
-import { SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native"
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native"
+import { SafeAreaView } from "react-native-safe-area-context"
 
 interface HeaderProps {
   title: string
@@ -23,7 +24,7 @@ export const Header: React.FC<HeaderProps> = ({
   onFilterPress,
 }) => {
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
       <View style={styles.header}>
         <Text style={styles.title}>{title}</Text>
         <View style={styles.actions}>

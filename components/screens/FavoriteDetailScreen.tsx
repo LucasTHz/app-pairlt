@@ -3,6 +3,7 @@
 import { theme } from "@/theme"
 import { Ionicons } from "@expo/vector-icons"
 import { Image, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native"
+import { SafeAreaView } from "react-native-safe-area-context"
 
 interface FavoriteDetail {
   id: string
@@ -54,7 +55,7 @@ export function FavoriteDetailScreen({
   onDelete
 }: FavoriteDetailScreenProps) {
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       {/* Header */}
       <View style={styles.header}>
         <Pressable onPress={onBack} style={styles.backButton}>
@@ -185,7 +186,7 @@ export function FavoriteDetailScreen({
         {/* Bottom spacing */}
         <View style={styles.bottomSpacer} />
       </ScrollView>
-    </View>
+    </SafeAreaView>
   )
 }
 
@@ -199,8 +200,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: theme.spacing[4],
-    paddingTop: theme.spacing[6],
-    paddingBottom: theme.spacing[4],
+    paddingVertical: theme.spacing[4],
     backgroundColor: theme.colors.white,
     borderBottomWidth: 1,
     borderBottomColor: theme.colors.border.light,

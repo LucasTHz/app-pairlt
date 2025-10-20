@@ -16,16 +16,17 @@ export default function RootLayout() {
   const colorScheme = useColorScheme();
 
   return (
-    
+
     <GluestackUIProvider mode="dark">
+      <StatusBar style="dark" />
       <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
+        <Stack.Screen name="favorite-detail" options={{ headerShown: false, presentation: 'card' }} />
       </Stack>
-      <StatusBar style="auto" />
     </ThemeProvider>
     </GluestackUIProvider>
-  
+
   );
 }
