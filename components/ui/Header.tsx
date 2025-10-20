@@ -51,7 +51,7 @@ export const Header: React.FC<HeaderProps> = ({
 
 const styles = StyleSheet.create({
   safeArea: {
-    backgroundColor: theme.colors.background,
+    backgroundColor: theme.colors.white, // Padronizado para branco puro
   },
   header: {
     flexDirection: "row",
@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: theme.spacing[4],
     paddingVertical: theme.spacing[3],
-    backgroundColor: theme.colors.background,
+    backgroundColor: theme.colors.white, // Padronizado para branco puro
   },
   title: {
     fontSize: theme.typography.sizes.xl,

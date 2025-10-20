@@ -14,10 +14,10 @@ export const colors = {
   accentSecondary: "#FFA500", // Laranja Brilhante
   accentSecondaryLight: "#FFB84D", // Laranja claro
 
-  // Background colors - Tons neutros com toque de púrpura
-  background: "#F8F7FC", // Branco com toque de púrpura
-  backgroundLight: "#FFFFFF",
-  backgroundDark: "#E8E4F3", // Cinza-púrpura claro
+  // Background colors - Alinhado com GlueStack UI (background-0 = branco)
+  background: "#FFFFFF", // background-0 do GlueStack (branco puro)
+  backgroundLight: "#FFFFFF", // Mantém branco puro
+  backgroundDark: "#F6F6F6", // background-50 do GlueStack (quase branco)
 
   // Neutral colors
   white: "#FFFFFF",

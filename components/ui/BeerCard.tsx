@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
     height: "100%",
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: theme.colors.backgroundLight,
+    backgroundColor: theme.colors.gray[100], // Padronizado para cinza claro
   },
   placeholderIcon: {
     fontSize: 48,

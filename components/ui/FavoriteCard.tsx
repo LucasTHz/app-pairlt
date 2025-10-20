@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
   imageContainer: {
     width: "100%",
     height: 160,
-    backgroundColor: theme.colors.background,
+    backgroundColor: theme.colors.gray[100], // Padronizado para cinza claro
     position: "relative",
   },
   image: {

@@ -95,7 +95,7 @@ export default function FavoritesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: theme.colors.white, // Usando white (branco puro) ao invés de background
   },
   listContent: {
     padding: theme.spacing[4],

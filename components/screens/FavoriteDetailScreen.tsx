@@ -1,15 +1,18 @@
 "use client"
 
 import { theme } from "@/theme"
-import { Ionicons } from "@expo/vector-icons"
-import { Image, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native"
+import { ArrowLeft, Bookmark, Heart, MessageCircle, Share2, Trash2 } from "lucide-react-native"
+import { useState } from "react"
+import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
+import { Toast } from "../ui/Toast"
 
 interface FavoriteDetail {
   id: string
   title: string
   description: string
   imageUrl?: string
+  beerImageUrl?: string
   beerName: string
   beerType: string
   beerAbv: string
@@ -20,6 +23,9 @@ interface FavoriteDetail {
   servingTemp: string
   glassType: string
   createdAt: string
+  likes?: number
+  comments?: number
+  tags?: string[]
 }
 
 interface FavoriteDetailScreenProps {
@@ -27,14 +33,16 @@ interface FavoriteDetailScreenProps {
   onBack?: () => void
   onEdit?: () => void
   onDelete?: () => void
+  onToggleFavorite?: (isFavorited: boolean) => void
 }
 
 export function FavoriteDetailScreen({
   favorite = {
     id: "1",
     title: "Buzz + Hambúrguer Artesanal",
-    description: "IPA refrescante que combina perfeitamente com o sabor defumado do hambúrguer e realça as notas cítricas.",
-    imageUrl: "https://images.punkapi.com/v2/keg.png",
+    description: "O amargor característico da IPA corta a gordura do hambúrguer, enquanto os lúpulos cítricos complementam o queijo e molhos especiais.",
+    imageUrl: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800",
+    beerImageUrl: "https://images.unsplash.com/photo-1535958636474-b021ee887b13?w=400",
     beerName: "Buzz",
     beerType: "American IPA",
     beerAbv: "4.5%",
@@ -48,144 +56,198 @@ export function FavoriteDetailScreen({
     ],
     servingTemp: "7-10°C",
     glassType: "Copo Tulipa ou Pint",
-    createdAt: "15 de outubro, 2025"
+    createdAt: "15 de outubro, 2025",
+    likes: 42,
+    comments: 8,
+    tags: ["IPA", "Carnes", "Casual"]
   },
   onBack,
-  onEdit,
-  onDelete
+  onDelete,
+  onToggleFavorite
 }: FavoriteDetailScreenProps) {
+  const [isFavorited, setIsFavorited] = useState(true)
+  const [isLiked, setIsLiked] = useState(false)
+  const [likes, setLikes] = useState(favorite.likes || 0)
+  const [isLoading, setIsLoading] = useState(false)
+  const [showToast, setShowToast] = useState(false)
+  const [toastMessage, setToastMessage] = useState("")
+
+  const handleToggleFavorite = async () => {
+    setIsLoading(true)
+    await new Promise(resolve => setTimeout(resolve, 800))
+
+    const newFavoritedState = !isFavorited
+    setIsFavorited(newFavoritedState)
+    setIsLoading(false)
+
+    setToastMessage(newFavoritedState ? "Adicionado aos favoritos! ❤️" : "Removido dos favoritos")
+    setShowToast(true)
+    setTimeout(() => setShowToast(false), 2500)
+
+    if (onToggleFavorite) {
+      onToggleFavorite(newFavoritedState)
+    }
+  }
+
+  const handleLike = () => {
+    setIsLiked(!isLiked)
+    setLikes(isLiked ? likes - 1 : likes + 1)
+  }
+
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
+    <SafeAreaView style={styles.container} edges={['top']}>
+      <Toast visible={showToast} message={toastMessage} type="success" />
+
       {/* Header */}
       <View style={styles.header}>
         <Pressable onPress={onBack} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color={theme.colors.text.primary} />
+          <ArrowLeft size={24} color={theme.colors.text.primary} strokeWidth={2} />
         </Pressable>
-        <Text style={styles.headerTitle}>Detalhes</Text>
-        <Pressable onPress={onEdit} style={styles.iconButton}>
-          <Ionicons name="create-outline" size={24} color={theme.colors.text.primary} />
+        <Text style={styles.headerTitle}>Favorito</Text>
+        <Pressable onPress={handleToggleFavorite} disabled={isLoading}>
+          {isLoading ? (
+            <ActivityIndicator size="small" color={theme.colors.primary} />
+          ) : (
+            <Bookmark
+              size={24}
+              color={isFavorited ? theme.colors.primary : theme.colors.text.primary}
+              fill={isFavorited ? theme.colors.primary : 'none'}
+              strokeWidth={2}
+            />
+          )}
         </Pressable>
       </View>
 
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Hero Image */}
-        <View style={styles.heroContainer}>
-          {favorite.imageUrl ? (
-            <Image
-              source={{ uri: favorite.imageUrl }}
-              style={styles.heroImage}
-              resizeMode="cover"
-            />
-          ) : (
-            <View style={styles.heroPlaceholder}>
-              <Ionicons name="beer-outline" size={80} color={theme.colors.text.secondary} />
+      <ScrollView showsVerticalScrollIndicator={false}>
+        {/* Split Images */}
+        <View style={styles.splitImageContainer}>
+          <View style={styles.imageHalf}>
+            <Image source={{ uri: favorite.imageUrl }} style={styles.foodImage} resizeMode="cover" />
+            <View style={styles.imageOverlay}>
+              <Text style={styles.overlayCategory}>{favorite.dishType}</Text>
+              <Text style={styles.overlayTitle}>{favorite.dishName}</Text>
             </View>
-          )}
-          <View style={styles.favoriteBadge}>
-            <Ionicons name="heart" size={20} color={theme.colors.error} />
+          </View>
+
+          <View style={styles.divider} />
+
+          <View style={styles.imageHalf}>
+            <Image source={{ uri: favorite.beerImageUrl || favorite.imageUrl }} style={styles.beerImage} resizeMode="cover" />
+            <View style={styles.imageOverlay}>
+              <Text style={styles.overlayCategory}>{favorite.beerType}</Text>
+              <Text style={styles.overlayTitle}>{favorite.beerName}</Text>
+              <Text style={styles.overlayAbv}>{favorite.beerAbv} ABV</Text>
+            </View>
           </View>
         </View>
 
-        {/* Title Section */}
-        <View style={styles.titleSection}>
-          <Text style={styles.title}>{favorite.title}</Text>
-          <Text style={styles.date}>{favorite.createdAt}</Text>
+        {/* Description */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Sobre essa combinação</Text>
           <Text style={styles.description}>{favorite.description}</Text>
         </View>
 
-        {/* Beer Info Card */}
-        <View style={styles.card}>
-          <View style={styles.cardHeader}>
-            <Ionicons name="beer" size={20} color={theme.colors.primary} />
-            <Text style={styles.cardTitle}>Cerveja</Text>
-          </View>
-          <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Nome</Text>
-            <Text style={styles.infoValue}>{favorite.beerName}</Text>
-          </View>
-          <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Estilo</Text>
-            <Text style={styles.infoValue}>{favorite.beerType}</Text>
-          </View>
-          <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>ABV</Text>
-            <Text style={styles.infoValue}>{favorite.beerAbv}</Text>
-          </View>
-          {favorite.beerIbu && (
-            <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>IBU</Text>
-              <Text style={styles.infoValue}>{favorite.beerIbu}</Text>
+        {/* Tags */}
+        {favorite.tags && favorite.tags.length > 0 && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Características</Text>
+            <View style={styles.tagsContainer}>
+              {favorite.tags.map((tag: string, index: number) => (
+                <View key={index} style={styles.tag}>
+                  <Text style={styles.tagText}>{tag}</Text>
+                </View>
+              ))}
             </View>
-          )}
-        </View>
+          </View>
+        )}
 
-        {/* Dish Info Card */}
-        <View style={styles.card}>
-          <View style={styles.cardHeader}>
-            <Ionicons name="restaurant" size={20} color={theme.colors.secondary} />
-            <Text style={styles.cardTitle}>Prato</Text>
-          </View>
-          <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Nome</Text>
-            <Text style={styles.infoValue}>{favorite.dishName}</Text>
-          </View>
-          <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Categoria</Text>
-            <Text style={styles.infoValue}>{favorite.dishType}</Text>
-          </View>
-        </View>
-
-        {/* Pairing Notes */}
-        <View style={styles.card}>
-          <View style={styles.cardHeader}>
-            <Ionicons name="bulb" size={20} color={theme.colors.accent} />
-            <Text style={styles.cardTitle}>Por que funciona</Text>
-          </View>
-          <View style={styles.notesList}>
-            {favorite.pairingNotes.map((note, index) => (
-              <View key={index} style={styles.noteItem}>
-                <View style={styles.noteBullet} />
-                <Text style={styles.noteText}>{note}</Text>
+        {/* Beer Details */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Sobre a Cerveja</Text>
+          <View style={styles.detailCard}>
+            <View style={styles.detailRow}>
+              <Text style={styles.detailLabel}>Nome</Text>
+              <Text style={styles.detailValue}>{favorite.beerName}</Text>
+            </View>
+            <View style={styles.detailRow}>
+              <Text style={styles.detailLabel}>Estilo</Text>
+              <Text style={styles.detailValue}>{favorite.beerType}</Text>
+            </View>
+            <View style={styles.detailRow}>
+              <Text style={styles.detailLabel}>Teor Alcoólico</Text>
+              <Text style={styles.detailValue}>{favorite.beerAbv}</Text>
+            </View>
+            {favorite.beerIbu && (
+              <View style={styles.detailRow}>
+                <Text style={styles.detailLabel}>IBU</Text>
+                <Text style={styles.detailValue}>{favorite.beerIbu}</Text>
               </View>
-            ))}
+            )}
+          </View>
+        </View>
+
+        {/* Food Details */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Sobre o Prato</Text>
+          <View style={styles.detailCard}>
+            <View style={styles.detailRow}>
+              <Text style={styles.detailLabel}>Prato</Text>
+              <Text style={styles.detailValue}>{favorite.dishName}</Text>
+            </View>
+            <View style={styles.detailRow}>
+              <Text style={styles.detailLabel}>Categoria</Text>
+              <Text style={styles.detailValue}>{favorite.dishType}</Text>
+            </View>
           </View>
         </View>
 
         {/* Serving Info */}
-        <View style={styles.card}>
-          <View style={styles.cardHeader}>
-            <Ionicons name="information-circle" size={20} color={theme.colors.info} />
-            <Text style={styles.cardTitle}>Como servir</Text>
-          </View>
-          <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Temperatura</Text>
-            <Text style={styles.infoValue}>{favorite.servingTemp}</Text>
-          </View>
-          <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Tipo de copo</Text>
-            <Text style={styles.infoValue}>{favorite.glassType}</Text>
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Como Servir</Text>
+          <View style={styles.detailCard}>
+            <View style={styles.detailRow}>
+              <Text style={styles.detailLabel}>Temperatura</Text>
+              <Text style={styles.detailValue}>{favorite.servingTemp}</Text>
+            </View>
+            <View style={styles.detailRow}>
+              <Text style={styles.detailLabel}>Tipo de copo</Text>
+              <Text style={styles.detailValue}>{favorite.glassType}</Text>
+            </View>
           </View>
         </View>
 
-        {/* Actions */}
-        <View style={styles.actions}>
-          <TouchableOpacity
-            style={styles.deleteButton}
-            onPress={onDelete || (() => {})}
-            activeOpacity={0.7}
-          >
-            <Ionicons name="trash-outline" size={20} color={theme.colors.error} />
+        {/* Delete Button */}
+        <View style={styles.section}>
+          <Pressable style={styles.deleteButton} onPress={onDelete}>
+            <Trash2 size={20} color={theme.colors.error} strokeWidth={2} />
             <Text style={styles.deleteButtonText}>Remover dos Favoritos</Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
 
-        {/* Bottom spacing */}
-        <View style={styles.bottomSpacer} />
+        <View style={{ height: 100 }} />
       </ScrollView>
+
+      {/* Fixed Bottom Actions */}
+      <View style={styles.bottomActions}>
+        <Pressable onPress={handleLike} style={styles.actionButton}>
+          <Heart
+            size={24}
+            color={isLiked ? theme.colors.error : theme.colors.text.secondary}
+            fill={isLiked ? theme.colors.error : 'none'}
+            strokeWidth={2}
+          />
+          <Text style={[styles.actionText, isLiked && styles.likedText]}>{likes}</Text>
+        </Pressable>
+
+        <Pressable style={styles.actionButton}>
+          <MessageCircle size={24} color={theme.colors.text.secondary} strokeWidth={2} />
+          <Text style={styles.actionText}>{favorite.comments || 0}</Text>
+        </Pressable>
+
+        <Pressable style={styles.actionButton}>
+          <Share2 size={24} color={theme.colors.text.secondary} strokeWidth={2} />
+        </Pressable>
+      </View>
     </SafeAreaView>
   )
 }
@@ -193,17 +255,17 @@ export function FavoriteDetailScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: theme.colors.white,
   },
   header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: theme.spacing[4],
-    paddingVertical: theme.spacing[4],
-    backgroundColor: theme.colors.white,
+    paddingVertical: theme.spacing[3],
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border.light,
+    borderBottomColor: theme.colors.gray[100],
+    backgroundColor: theme.colors.white,
   },
   backButton: {
     padding: theme.spacing[2],
@@ -211,149 +273,168 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: theme.typography.sizes.lg,
-    fontWeight: theme.typography.weights.semibold,
-    color: theme.colors.text.primary,
-  },
-  iconButton: {
-    padding: theme.spacing[2],
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingBottom: theme.spacing[8],
-  },
-  heroContainer: {
-    width: "100%",
-    height: 280,
-    backgroundColor: theme.colors.white,
-    position: "relative",
-  },
-  heroImage: {
-    width: "100%",
-    height: "100%",
-  },
-  heroPlaceholder: {
-    width: "100%",
-    height: "100%",
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: theme.colors.gray[100],
-  },
-  favoriteBadge: {
-    position: "absolute",
-    top: theme.spacing[4],
-    right: theme.spacing[4],
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: theme.colors.white,
-    justifyContent: "center",
-    alignItems: "center",
-    ...theme.shadows.md,
-  },
-  titleSection: {
-    padding: theme.spacing[5],
-    backgroundColor: theme.colors.white,
-    marginBottom: theme.spacing[3],
-  },
-  title: {
-    fontSize: theme.typography.sizes.xl,
     fontWeight: theme.typography.weights.bold,
     color: theme.colors.text.primary,
-    marginBottom: theme.spacing[2],
-    lineHeight: 28,
   },
-  date: {
-    fontSize: theme.typography.sizes.sm,
-    color: theme.colors.text.tertiary,
+
+  // Split Images
+  splitImageContainer: {
+    flexDirection: 'row',
+    height: 300,
+    marginBottom: theme.spacing[4],
+  },
+  imageHalf: {
+    flex: 1,
+    position: 'relative',
+  },
+  foodImage: {
+    width: '100%',
+    height: '100%',
+  },
+  beerImage: {
+    width: '100%',
+    height: '100%',
+  },
+  divider: {
+    width: 3,
+    backgroundColor: theme.colors.white,
+  },
+  imageOverlay: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.75)',
+    padding: theme.spacing[3],
+  },
+  overlayCategory: {
+    fontSize: theme.typography.sizes.xs,
+    fontWeight: theme.typography.weights.medium,
+    color: theme.colors.white + 'CC',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+    marginBottom: 2,
+  },
+  overlayTitle: {
+    fontSize: theme.typography.sizes.base,
+    fontWeight: theme.typography.weights.bold,
+    color: theme.colors.white,
+  },
+  overlayAbv: {
+    fontSize: theme.typography.sizes.xs,
+    fontWeight: theme.typography.weights.medium,
+    color: theme.colors.white + 'AA',
+    marginTop: 2,
+  },
+
+  // Sections
+  section: {
+    paddingHorizontal: theme.spacing[4],
+    paddingVertical: theme.spacing[4],
+  },
+  sectionTitle: {
+    fontSize: theme.typography.sizes.lg,
+    fontWeight: theme.typography.weights.bold,
+    color: theme.colors.text.primary,
     marginBottom: theme.spacing[3],
   },
   description: {
     fontSize: theme.typography.sizes.base,
+    lineHeight: 24,
     color: theme.colors.text.secondary,
-    lineHeight: 22,
   },
-  card: {
-    backgroundColor: theme.colors.white,
-    marginHorizontal: theme.spacing[4],
-    marginBottom: theme.spacing[3],
-    padding: theme.spacing[4],
-    borderRadius: theme.spacing[3],
-    ...theme.shadows.md,
-  },
-  cardHeader: {
-    flexDirection: "row",
-    alignItems: "center",
+
+  // Tags
+  tagsContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: theme.spacing[2],
-    marginBottom: theme.spacing[4],
-    paddingBottom: theme.spacing[3],
-    borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border.light,
   },
-  cardTitle: {
-    fontSize: theme.typography.sizes.lg,
+  tag: {
+    backgroundColor: theme.colors.gray[100],
+    paddingHorizontal: theme.spacing[3],
+    paddingVertical: theme.spacing[2],
+    borderRadius: 16,
+  },
+  tagText: {
+    fontSize: theme.typography.sizes.sm,
+    fontWeight: theme.typography.weights.medium,
+    color: theme.colors.text.secondary,
+  },
+
+  // Detail Cards
+  detailCard: {
+    backgroundColor: theme.colors.gray[50],
+    borderRadius: 12,
+    padding: theme.spacing[4],
+    gap: theme.spacing[3],
+  },
+  detailRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  detailLabel: {
+    fontSize: theme.typography.sizes.sm,
+    fontWeight: theme.typography.weights.medium,
+    color: theme.colors.text.tertiary,
+  },
+  detailValue: {
+    fontSize: theme.typography.sizes.base,
     fontWeight: theme.typography.weights.semibold,
     color: theme.colors.text.primary,
   },
-  infoRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingVertical: theme.spacing[2],
-  },
-  infoLabel: {
-    fontSize: theme.typography.sizes.sm,
-    color: theme.colors.text.secondary,
-  },
-  infoValue: {
-    fontSize: theme.typography.sizes.sm,
-    fontWeight: theme.typography.weights.medium,
-    color: theme.colors.text.primary,
-  },
-  notesList: {
-    gap: theme.spacing[3],
-  },
-  noteItem: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: theme.spacing[3],
-  },
-  noteBullet: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: theme.colors.accent,
-    marginTop: 7,
-  },
-  noteText: {
-    flex: 1,
-    fontSize: theme.typography.sizes.sm,
-    color: theme.colors.text.secondary,
-    lineHeight: 20,
-  },
-  actions: {
-    paddingHorizontal: theme.spacing[4],
-    marginTop: theme.spacing[2],
-  },
+
+  // Delete Button
   deleteButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
     gap: theme.spacing[2],
-    borderColor: theme.colors.error,
-    borderWidth: 1.5,
-    borderRadius: theme.spacing[3],
     paddingVertical: theme.spacing[4],
     paddingHorizontal: theme.spacing[5],
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: theme.colors.error,
     backgroundColor: theme.colors.white,
   },
   deleteButtonText: {
     fontSize: theme.typography.sizes.base,
-    fontWeight: theme.typography.weights.medium,
+    fontWeight: theme.typography.weights.semibold,
     color: theme.colors.error,
   },
-  bottomSpacer: {
-    height: theme.spacing[4],
+
+  // Bottom Actions
+  bottomActions: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: theme.spacing[4],
+    paddingVertical: theme.spacing[4],
+    backgroundColor: theme.colors.white,
+    borderTopWidth: 1,
+    borderTopColor: theme.colors.gray[100],
+    gap: theme.spacing[4],
+    ...theme.shadows.lg,
+  },
+  actionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing[2],
+    paddingVertical: theme.spacing[2],
+    paddingHorizontal: theme.spacing[3],
+    borderRadius: 20,
+    backgroundColor: theme.colors.gray[50],
+  },
+  actionText: {
+    fontSize: theme.typography.sizes.base,
+    fontWeight: theme.typography.weights.semibold,
+    color: theme.colors.text.secondary,
+  },
+  likedText: {
+    color: theme.colors.error,
   },
 })
