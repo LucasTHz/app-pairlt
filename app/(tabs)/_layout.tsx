@@ -1,9 +1,10 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
+import { Platform } from 'react-native';
 
 import { HapticTab } from '@/components/haptic-tab';
+import { FavouriteIcon, Icon } from '@/components/ui/icon';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
 export default function TabLayout() {
@@ -12,37 +13,77 @@ export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
+        tabBarActiveTintColor: '#FF4500', // Laranja Avermelhado
+        tabBarInactiveTintColor: '#9CA3AF',
         headerShown: false,
         tabBarButton: HapticTab,
+        tabBarStyle: {
+          backgroundColor: '#FFFFFF',
+          borderTopWidth: 0,
+          elevation: 0,
+          shadowOpacity: 0,
+          height: Platform.OS === 'ios' ? 88 : 70,
+          paddingTop: 12,
+          paddingBottom: Platform.OS === 'ios' ? 28 : 12,
+          paddingHorizontal: 16,
+        },
+        tabBarLabelStyle: {
+          fontSize: 12,
+          fontWeight: '500',
+          marginTop: 4,
+        },
+        tabBarIconStyle: {
+          marginBottom: 0,
+        },
       }}>
       <Tabs.Screen
         name="favorites"
         options={{
-          tabBarLabel: "Favoritos",
-          tabBarIcon: ({ color, size }) => <IconSymbol name="heart" size={size} color={color} />,
+          title: "Favoritos",
+          tabBarIcon: ({ color }) => (
+            <Icon
+              as={FavouriteIcon}
+              color={color}
+            />
+          ),
         }}
       />
-      <Tabs.Screen
+      {/* <Tabs.Screen
         name="history"
         options={{
-          tabBarLabel: "Histórico",
-          tabBarIcon: ({ color, size }) => <IconSymbol name="time" size={size} color={color} />,
+          title: "Histórico",
+          tabBarIcon: ({ color }) => (
+            <Icon
+              as={History}
+              color={color}
+            />
+          ),
         }}
-      />
+      /> */}
       <Tabs.Screen
         name="my-list"
         options={{
-          tabBarLabel: "Minha Lista",
-          tabBarIcon: ({ color, size }) => <IconSymbol name="clipboard" size={size} color={color} />,
-          tabBarBadge: 3,
+          title: "Minha Lista",
+          tabBarIcon: ({ color }) => (
+            <IconSymbol
+              name="chart.pie.fill"
+              size={24}
+              color={color}
+            />
+          ),
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
-          tabBarLabel: "Perfil",
-          tabBarIcon: ({ color, size }) => <IconSymbol name="person" size={size} color={color} />,
+          title: "Perfil",
+          tabBarIcon: ({ color }) => (
+            <IconSymbol
+              name="gift.fill"
+              size={24}
+              color={color}
+            />
+          ),
         }}
       />
     </Tabs>

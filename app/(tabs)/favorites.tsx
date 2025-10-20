@@ -1,27 +1,47 @@
 "use client"
 
 import { theme } from "@/theme"
+import { useRouter } from "expo-router"
 import { useState } from "react"
 import { FlatList, StyleSheet, View } from "react-native"
-import { BeerCard } from "../../components/ui/BeerCard"
 import { EmptyState } from "../../components/ui/EmptyState"
 import { FAB } from "../../components/ui/FAB"
+import { FavoriteCard } from "../../components/ui/FavoriteCard"
 import { Header } from "../../components/ui/Header"
 
 interface Beer {
   id: string
-  name: string
+  title: string
+  description: string
   imageUrl?: string
 }
 
 export default function FavoritesScreen() {
+  const router = useRouter()
   const [beers, setBeers] = useState<Beer[]>([
-    { id: "1", name: "Buzz" },
-    { id: "2", name: "Trashy Blonde" },
-    { id: "3", name: "Berliner Weisse" },
-    { id: "4", name: "Pilsen Lager" },
-    { id: "5", name: "Avery Brown" },
-    { id: "6", name: "Electric India" },
+    {
+      id: "1",
+      title: "Buzz + Hambúrguer Artesanal",
+      description: "IPA refrescante que combina perfeitamente com o sabor defumado do hambúrguer e realça as notas cítricas.",
+      imageUrl: "https://images.punkapi.com/v2/keg.png"
+    },
+    {
+      id: "2",
+      title: "Trashy Blonde + Frango Grelhado",
+      description: "Cerveja leve e suave que complementa as proteínas do frango sem sobrepor os sabores delicados.",
+      imageUrl: "https://images.punkapi.com/v2/2.png"
+    },
+    {
+      id: "3",
+      title: "Berliner Weisse + Salada Caesar",
+      description: "A acidez refrescante da Berliner corta a cremosidade do molho Caesar criando um equilíbrio perfeito.",
+    },
+    {
+      id: "4",
+      title: "Pilsen Lager + Pizza Margherita",
+      description: "Clássico que nunca falha - a leveza da Pilsen realça os sabores tradicionais italianos.",
+      imageUrl: "https://images.punkapi.com/v2/4.png"
+    },
   ])
 
   const handleAddFavorite = () => {
@@ -34,6 +54,10 @@ export default function FavoritesScreen() {
 
   const handleMenu = () => {
     console.log("Menu")
+  }
+
+  const handleCardPress = (id: string) => {
+    router.push("/favorite-detail")
   }
 
   return (
@@ -49,11 +73,17 @@ export default function FavoritesScreen() {
       ) : (
         <FlatList
           data={beers}
-          renderItem={({ item }) => <BeerCard name={item.name} imageUrl={item.imageUrl} />}
+          renderItem={({ item }) => (
+            <FavoriteCard
+              title={item.title}
+              description={item.description}
+              imageUrl={item.imageUrl}
+              onPress={() => handleCardPress(item.id)}
+            />
+          )}
           keyExtractor={(item) => item.id}
-          numColumns={3}
-          columnWrapperStyle={styles.row}
           contentContainerStyle={styles.listContent}
+          showsVerticalScrollIndicator={false}
         />
       )}
 
@@ -69,8 +99,5 @@ const styles = StyleSheet.create({
   },
   listContent: {
     padding: theme.spacing[4],
-  },
-  row: {
-    gap: theme.spacing[3],
   },
 })

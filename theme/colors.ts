@@ -1,13 +1,23 @@
 export const colors = {
-  // Brand colors
-  primary: "#8B4513", // Brown for buttons/actions
-  primaryLight: "#A0522D",
-  primaryDark: "#654321",
+  // Brand colors - Azul/Púrpura Escuro e Laranja Avermelhado
+  primary: "#4B0082", // Indigo/Púrpura Escuro - cor principal da garrafa
+  primaryLight: "#6A1B9A", // Púrpura médio
+  primaryDark: "#311B92", // Púrpura mais escuro
 
-  // Background colors
-  background: "#E5D4E8", // Light purple
-  backgroundLight: "#F5E9F8",
-  backgroundDark: "#D5C4D8",
+  secondary: "#FF4500", // Laranja Avermelhado - cor do prato
+  secondaryLight: "#FF6347", // Tomate
+  secondaryDark: "#DC2626", // Vermelho mais escuro
+
+  // Accent colors - Tons vibrantes complementares
+  accent: "#00BFFF", // Azul Vibrante (Deep Sky Blue)
+  accentLight: "#87CEEB", // Azul céu claro
+  accentSecondary: "#FFA500", // Laranja Brilhante
+  accentSecondaryLight: "#FFB84D", // Laranja claro
+
+  // Background colors - Tons neutros com toque de púrpura
+  background: "#F8F7FC", // Branco com toque de púrpura
+  backgroundLight: "#FFFFFF",
+  backgroundDark: "#E8E4F3", // Cinza-púrpura claro
 
   // Neutral colors
   white: "#FFFFFF",
@@ -25,15 +35,11 @@ export const colors = {
     900: "#111827",
   },
 
-  // Accent colors
-  accent: "#FFD700", // Gold/Yellow for highlights
-  accentLight: "#FFE55C",
-
-  // Semantic colors
+  // Semantic colors - Usando a nova paleta
   success: "#10B981",
-  error: "#EF4444",
-  warning: "#F59E0B",
-  info: "#3B82F6",
+  error: "#FF4500", // Usando o laranja avermelhado
+  warning: "#FFA500", // Usando o laranja brilhante
+  info: "#00BFFF", // Usando o azul vibrante
 
   // Text colors
   text: {
