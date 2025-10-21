@@ -5,6 +5,7 @@ import { router } from "expo-router"
 import { Bookmark, Heart, MessageCircle, Share2 } from "lucide-react-native"
 import { useState } from "react"
 import { FlatList, Image, Pressable, StyleSheet, Text, View } from "react-native"
+import { ProfileModal } from "../../components/modals/ProfileModal"
 import { Header } from "../../components/ui/Header"
 
 interface FeedItem {
@@ -36,6 +37,7 @@ interface FeedItem {
 }
 
 export default function HomeScreen() {
+  const [profileModalVisible, setProfileModalVisible] = useState(false)
   const [feedItems, setFeedItems] = useState<FeedItem[]>([
     {
       id: "1",
@@ -245,7 +247,12 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.container}>
-      <Header title="Pairings" showSearch showMenu onSearchPress={() => {}} onMenuPress={() => {}} />
+      <Header
+        title="Pairings"
+        showSearch
+        onSearchPress={() => {}}
+        onAvatarPress={() => setProfileModalVisible(true)}
+      />
 
       <FlatList
         data={feedItems}
@@ -253,6 +260,11 @@ export default function HomeScreen() {
         keyExtractor={item => item.id}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
+      />
+
+      <ProfileModal
+        visible={profileModalVisible}
+        onClose={() => setProfileModalVisible(false)}
       />
     </View>
   )

@@ -25,6 +25,8 @@ export default function RootLayout() {
         <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
         <Stack.Screen name="favorite-detail" options={{ headerShown: false, presentation: 'card' }} />
         <Stack.Screen name="pairing-detail" options={{ headerShown: false, presentation: 'card' }} />
+        <Stack.Screen name="add-pairing" options={{ headerShown: false, presentation: 'card' }} />
+        <Stack.Screen name="settings" options={{ headerShown: false, presentation: 'card' }} />
       </Stack>
     </ThemeProvider>
     </GluestackUIProvider>

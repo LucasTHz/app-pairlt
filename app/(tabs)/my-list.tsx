@@ -1,56 +1,160 @@
 "use client"
 
-import { useState } from "react"
+import { theme } from "@/theme"
+import { router, useLocalSearchParams } from "expo-router"
+import { useEffect, useState } from "react"
 import { FlatList, StyleSheet, View } from "react-native"
-import { BeerCard } from "../../components/ui/BeerCard"
+import { ProfileModal } from "../../components/modals/ProfileModal"
 import { EmptyState } from "../../components/ui/EmptyState"
 import { FAB } from "../../components/ui/FAB"
 import { Header } from "../../components/ui/Header"
-import { theme } from "../../theme"
+import { PairingCard } from "../../components/ui/PairingCard"
+import { Toast } from "../../components/ui/Toast"
 
-interface Beer {
+interface Pairing {
   id: string
-  name: string
+  beerName: string
+  beerType: string
+  beerAbv: string
+  dishName: string
+  dishType: string
+  description: string
   imageUrl?: string
+  beerImageUrl?: string
+  servingTemp?: string
+  glassType?: string
 }
 
-export default function MyListScreen  ()  {
-  const [beers, setBeers] = useState<Beer[]>([
-    { id: "1", name: "Buzz" },
-    { id: "2", name: "Trashy Blonde" },
-    { id: "3", name: "Berliner Weisse" },
+export default function MyListScreen() {
+  const params = useLocalSearchParams()
+
+  const [profileModalVisible, setProfileModalVisible] = useState(false)
+  const [pairings, setPairings] = useState<Pairing[]>([
+    {
+      id: "1",
+      beerName: "Punk IPA",
+      beerType: "American IPA",
+      beerAbv: "5.6%",
+      dishName: "Hambúrguer Gourmet",
+      dishType: "Carnes",
+      description: "O amargor característico da IPA corta a gordura do hambúrguer.",
+      imageUrl: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800",
+      beerImageUrl: "https://images.unsplash.com/photo-1535958636474-b021ee887b13?w=400",
+    },
+    {
+      id: "2",
+      beerName: "Chocolate Stout",
+      beerType: "Imperial Stout",
+      beerAbv: "8.5%",
+      dishName: "Brownie de Chocolate",
+      dishType: "Sobremesas",
+      description: "Os sabores torrados e achocolatados da Stout se fundem com o brownie.",
+      imageUrl: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=800",
+      beerImageUrl: "https://images.unsplash.com/photo-1608270586620-248524c67de9?w=400",
+    },
   ])
 
-  const handleEdit = () => {
-    console.log("Edit list")
+  const [showToast, setShowToast] = useState(false)
+  const [toastMessage, setToastMessage] = useState("")
+
+  // Listen for new pairing from add-pairing screen
+  useEffect(() => {
+    if (params.newPairing) {
+      try {
+        const data = JSON.parse(params.newPairing as string)
+        const newPairing: Pairing = {
+          id: Date.now().toString(),
+          beerName: data.beerName,
+          beerType: data.beerType,
+          beerAbv: data.beerAbv,
+          dishName: data.dishName,
+          dishType: data.dishType,
+          description: data.description,
+          servingTemp: data.servingTemp,
+          glassType: data.glassType,
+          imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800",
+          beerImageUrl: "https://images.unsplash.com/photo-1608270586620-248524c67de9?w=400",
+        }
+
+        setPairings([newPairing, ...pairings])
+        setToastMessage("Combinação adicionada com sucesso! ✨")
+        setShowToast(true)
+        setTimeout(() => setShowToast(false), 2500)
+      } catch (error) {
+        console.error("Error parsing new pairing:", error)
+      }
+    }
+  }, [params.newPairing])
+
+  const handleCardPress = (item: Pairing) => {
+    router.push({
+      pathname: '/pairing-detail',
+      params: {
+        id: item.id,
+        userName: "Você",
+        userAvatar: "https://i.pravatar.cc/150?img=50",
+        beerName: item.beerName,
+        beerType: item.beerType,
+        beerAbv: item.beerAbv,
+        foodName: item.dishName,
+        foodCategory: item.dishType,
+        matchScore: "90",
+        description: item.description,
+        imageUrl: item.imageUrl || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800",
+        beerImageUrl: item.beerImageUrl || "https://images.unsplash.com/photo-1608270586620-248524c67de9?w=400",
+        likes: "0",
+        comments: "0",
+        timestamp: "Agora",
+        tags: JSON.stringify([item.beerType.split(' ')[0], item.dishType, "Pessoal"]),
+      },
+    })
   }
 
-  const handleSearch = () => {
-    console.log("Search")
-  }
-
-  const handleMenu = () => {
-    console.log("Menu")
-  }
+  const renderPairingCard = ({ item }: { item: Pairing }) => (
+    <PairingCard
+      title={`${item.beerName} + ${item.dishName}`}
+      description={item.description}
+      imageUrl={item.imageUrl}
+      beerImageUrl={item.beerImageUrl}
+      badge={{
+        icon: "list",
+        text: "Minha Lista",
+        color: theme.colors.accent
+      }}
+      onPress={() => handleCardPress(item)}
+    />
+  )
 
   return (
     <View style={styles.container}>
-      <Header title="Minha Lista" showSearch showMenu onSearchPress={handleSearch} onMenuPress={handleMenu} />
+      <Toast visible={showToast} message={toastMessage} type="success" />
+      <Header
+        title="Minha Lista"
+        onAvatarPress={() => setProfileModalVisible(true)}
+      />
 
-      {beers.length === 0 ? (
-        <EmptyState icon="clipboard-outline" title="Lista vazia" message="Adicione cervejas à sua lista para começar" />
+      {pairings.length === 0 ? (
+        <EmptyState
+          icon="clipboard-outline"
+          title="Lista vazia"
+          message="Adicione combinações à sua lista para começar"
+        />
       ) : (
         <FlatList
-          data={beers}
-          renderItem={({ item }) => <BeerCard name={item.name} imageUrl={item.imageUrl} />}
+          data={pairings}
+          renderItem={renderPairingCard}
           keyExtractor={(item) => item.id}
-          numColumns={3}
-          columnWrapperStyle={styles.row}
           contentContainerStyle={styles.listContent}
+          showsVerticalScrollIndicator={false}
         />
       )}
 
-      <FAB icon="pencil" onPress={handleEdit} />
+      <FAB icon="add" onPress={() => router.push('/add-pairing')} />
+
+      <ProfileModal
+        visible={profileModalVisible}
+        onClose={() => setProfileModalVisible(false)}
+      />
     </View>
   )
 }
@@ -58,12 +162,9 @@ export default function MyListScreen  ()  {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: theme.colors.white, // Padronizado como favoritos
   },
   listContent: {
     padding: theme.spacing[4],
-  },
-  row: {
-    gap: theme.spacing[3],
   },
 })

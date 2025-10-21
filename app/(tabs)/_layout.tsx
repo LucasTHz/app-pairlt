@@ -5,7 +5,7 @@ import { Platform } from 'react-native';
 import { HapticTab } from '@/components/haptic-tab';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { theme } from '@/theme';
-import { Heart, Home, ListChecks, User } from 'lucide-react-native';
+import { Heart, Home, ListChecks } from 'lucide-react-native';
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
@@ -79,19 +79,6 @@ export default function TabLayout() {
               size={24}
               color={color}
               strokeWidth={focused ? 2.5 : 2}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: "Perfil",
-          tabBarIcon: ({ color, focused }) => (
-            <User
-              size={24}
-              color={color}
-              fill={focused ? color : 'none'}
             />
           ),
         }}

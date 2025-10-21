@@ -4,10 +4,11 @@ import { theme } from "@/theme"
 import { useRouter } from "expo-router"
 import { useState } from "react"
 import { FlatList, StyleSheet, View } from "react-native"
+import { ProfileModal } from "../../components/modals/ProfileModal"
 import { EmptyState } from "../../components/ui/EmptyState"
 import { FAB } from "../../components/ui/FAB"
-import { FavoriteCard } from "../../components/ui/FavoriteCard"
 import { Header } from "../../components/ui/Header"
+import { PairingCard } from "../../components/ui/PairingCard"
 
 interface Beer {
   id: string
@@ -18,6 +19,7 @@ interface Beer {
 
 export default function FavoritesScreen() {
   const router = useRouter()
+  const [profileModalVisible, setProfileModalVisible] = useState(false)
   const [beers, setBeers] = useState<Beer[]>([
     {
       id: "1",
@@ -62,7 +64,12 @@ export default function FavoritesScreen() {
 
   return (
     <View style={styles.container}>
-      <Header title="Meus Favoritos" showSearch showMenu onSearchPress={handleSearch} onMenuPress={handleMenu} />
+      <Header
+        title="Meus Favoritos"
+        showSearch
+        onSearchPress={handleSearch}
+        onAvatarPress={() => setProfileModalVisible(true)}
+      />
 
       {beers.length === 0 ? (
         <EmptyState
@@ -74,10 +81,15 @@ export default function FavoritesScreen() {
         <FlatList
           data={beers}
           renderItem={({ item }) => (
-            <FavoriteCard
+            <PairingCard
               title={item.title}
               description={item.description}
               imageUrl={item.imageUrl}
+              badge={{
+                icon: "heart",
+                text: "Favorito",
+                color: theme.colors.primary
+              }}
               onPress={() => handleCardPress(item.id)}
             />
           )}
@@ -88,6 +100,11 @@ export default function FavoritesScreen() {
       )}
 
       <FAB icon="add" onPress={handleAddFavorite} />
+
+      <ProfileModal
+        visible={profileModalVisible}
+        onClose={() => setProfileModalVisible(false)}
+      />
     </View>
   )
 }
