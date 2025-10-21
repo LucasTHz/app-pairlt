@@ -3,14 +3,14 @@
 import { theme } from "@/theme"
 import { router } from "expo-router"
 import {
-    ArrowLeft,
-    Bell,
-    ChevronRight,
-    Globe,
-    Palette,
-    Shield,
-    Trash2,
-    type LucideIcon
+  ArrowLeft,
+  Bell,
+  ChevronRight,
+  Globe,
+  Palette,
+  Shield,
+  Trash2,
+  type LucideIcon
 } from "lucide-react-native"
 import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
@@ -115,9 +115,8 @@ export default function SettingsScreen() {
               {section.items.map((item, itemIndex) => (
                 <Pressable
                   key={itemIndex}
-                  style={({ pressed }) => [
+                  style={[
                     styles.item,
-                    pressed && item.type !== "toggle" && styles.itemPressed,
                     itemIndex === section.items.length - 1 && styles.itemLast,
                   ]}
                   onPress={item.type === "navigation" || item.type === "action" ? item.onPress : undefined}
@@ -150,26 +149,23 @@ export default function SettingsScreen() {
                       )}
                     </View>
                   </View>
-                  <View style={styles.itemRight}>
-                    {item.type === "toggle" && (
-                      <Switch
-                        value={item.value}
-                        onValueChange={item.onToggle}
-                        trackColor={{
-                          false: theme.colors.gray[300],
-                          true: theme.colors.primary
-                        }}
-                        thumbColor="#FFFFFF"
-                      />
-                    )}
-                    {item.type === "navigation" && (
-                      <ChevronRight
-                        size={20}
-                        color={theme.colors.text.tertiary}
-                        strokeWidth={2}
-                      />
-                    )}
-                  </View>
+                  {item.type === "toggle" ? (
+                    <Switch
+                      value={item.value}
+                      onValueChange={item.onToggle}
+                      trackColor={{
+                        false: theme.colors.gray[300],
+                        true: theme.colors.primary
+                      }}
+                      thumbColor="#FFFFFF"
+                    />
+                  ) : item.type === "navigation" ? (
+                    <ChevronRight
+                      size={20}
+                      color={theme.colors.text.tertiary}
+                      strokeWidth={2}
+                    />
+                  ) : null}
                 </Pressable>
               ))}
             </View>
@@ -272,9 +268,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: theme.colors.text.secondary,
     marginTop: 2,
-  },
-  itemRight: {
-    marginLeft: theme.spacing[2],
   },
   bottomSpacing: {
     height: theme.spacing[6],

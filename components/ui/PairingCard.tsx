@@ -81,14 +81,16 @@ export function PairingCard({
 
       {/* Footer Section */}
       <View style={styles.footer}>
-        {badge && (
-          <View style={[styles.badge, { backgroundColor: `${badge.color || theme.colors.primary}15` }]}>
-            <Ionicons name={badge.icon} size={14} color={badge.color || theme.colors.primary} />
-            <Text style={[styles.badgeText, { color: badge.color || theme.colors.primary }]}>
-              {badge.text}
-            </Text>
-          </View>
-        )}
+        <View style={styles.badgeContainer}>
+          {badge && (
+            <View style={[styles.badge, { backgroundColor: `${badge.color || theme.colors.primary}15` }]}>
+              <Ionicons name={badge.icon} size={14} color={badge.color || theme.colors.primary} />
+              <Text style={[styles.badgeText, { color: badge.color || theme.colors.primary }]}>
+                {badge.text}
+              </Text>
+            </View>
+          )}
+        </View>
         <Ionicons name="chevron-forward" size={18} color={theme.colors.text.secondary} />
       </View>
     </Pressable>
@@ -163,6 +165,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing[4],
     paddingBottom: theme.spacing[4],
   },
+  badgeContainer: {
+    flex: 1,
+  },
   badge: {
     flexDirection: "row",
     alignItems: "center",
@@ -170,6 +175,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing[2],
     paddingVertical: theme.spacing[1],
     borderRadius: theme.spacing[2],
+    alignSelf: "flex-start",
   },
   badgeText: {
     fontSize: theme.typography.sizes.xs,

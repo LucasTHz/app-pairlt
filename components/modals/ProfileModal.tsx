@@ -3,14 +3,14 @@
 import { theme } from "@/theme"
 import { router } from "expo-router"
 import {
-    ChevronRight,
-    Heart,
-    HelpCircle,
-    Info,
-    List,
-    LogOut,
-    Settings,
-    X
+  ChevronRight,
+  Heart,
+  HelpCircle,
+  Info,
+  List,
+  LogOut,
+  Settings,
+  X
 } from "lucide-react-native"
 import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
@@ -155,9 +155,9 @@ export function ProfileModal({ visible, onClose }: ProfileModalProps) {
                 {section.items.map((item, itemIndex) => (
                   <Pressable
                     key={itemIndex}
-                    style={({ pressed }) => [
+                    style={[
                       styles.menuItem,
-                      pressed && styles.menuItemPressed,
+                      styles.menuItemPressed,
                       itemIndex === section.items.length - 1 && styles.menuItemLast,
                     ]}
                     onPress={item.onPress}
