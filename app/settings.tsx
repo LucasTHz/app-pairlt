@@ -1,6 +1,7 @@
 "use client"
 
 import { theme } from "@/theme"
+import * as Notifications from 'expo-notifications'
 import { router } from "expo-router"
 import {
   ArrowLeft,
@@ -12,7 +13,8 @@ import {
   Trash2,
   type LucideIcon
 } from "lucide-react-native"
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native"
+import { useEffect, useState } from "react"
+import { Alert, Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 
 interface SettingItemToggle {
@@ -44,6 +46,74 @@ interface SettingItemAction {
 type SettingItem = SettingItemToggle | SettingItemNavigation | SettingItemAction
 
 export default function SettingsScreen() {
+  const [notificationsEnabled, setNotificationsEnabled] = useState(false)
+
+  useEffect(() => {
+    checkNotificationPermissions()
+  }, [])
+
+  const checkNotificationPermissions = async () => {
+    const { status } = await Notifications.getPermissionsAsync()
+    setNotificationsEnabled(status === 'granted')
+  }
+
+  const handleNotificationToggle = async (value: boolean) => {
+    if (value) {
+      // Tentar habilitar notificações
+      const { status: existingStatus } = await Notifications.getPermissionsAsync()
+      let finalStatus = existingStatus
+
+      if (existingStatus !== 'granted') {
+        const { status } = await Notifications.requestPermissionsAsync()
+        finalStatus = status
+      }
+
+      if (finalStatus !== 'granted') {
+        // Permissão negada - mostrar alerta para abrir configurações
+        Alert.alert(
+          'Permissão necessária',
+          'Para receber notificações, você precisa habilitar nas configurações do dispositivo.',
+          [
+            { text: 'Cancelar', style: 'cancel' },
+            {
+              text: 'Abrir Configurações',
+              onPress: () => {
+                if (Platform.OS === 'ios') {
+                  Linking.openURL('app-settings:')
+                } else {
+                  Linking.openSettings()
+                }
+              }
+            }
+          ]
+        )
+        setNotificationsEnabled(false)
+        return
+      }
+
+      setNotificationsEnabled(true)
+    } else {
+      // Desabilitar notificações - avisar que precisa ir nas configurações
+      Alert.alert(
+        'Desabilitar notificações',
+        'Para desabilitar completamente as notificações, acesse as configurações do dispositivo.',
+        [
+          { text: 'OK', style: 'cancel' },
+          {
+            text: 'Abrir Configurações',
+            onPress: () => {
+              if (Platform.OS === 'ios') {
+                Linking.openURL('app-settings:')
+              } else {
+                Linking.openSettings()
+              }
+            }
+          }
+        ]
+      )
+    }
+  }
+
   const settingsSections: { title: string; items: SettingItem[] }[] = [
     {
       title: "Preferências",
@@ -52,8 +122,8 @@ export default function SettingsScreen() {
           icon: Bell,
           label: "Notificações",
           type: "toggle" as const,
-          value: true,
-          onToggle: (value: boolean) => console.log("Notificações:", value),
+          value: notificationsEnabled,
+          onToggle: handleNotificationToggle,
         },
         {
           icon: Globe,
